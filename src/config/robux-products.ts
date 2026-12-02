@@ -21,6 +21,7 @@ export function isRobuxPlusGame(gameId: string): boolean {
 
 export const robuxPlusPresentation = {
   displayName: "Robux Via Plus",
+  iconUrl: "/icons/robux-plus-token.svg",
   badge: "PRE-ORDER",
   processingTime: "1-8 hours after confirmed payment",
   shortProcessingTime: "1-8 HOURS PROCESSING",

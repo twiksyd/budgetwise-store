@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Clock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -202,6 +202,8 @@ export function RobuxPlusAcknowledgementLink({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const inView = useInView(linkRef, { amount: 0.25 });
   const [open, setOpen] = useState(false);
 
   function continueToPlus() {
@@ -217,6 +219,8 @@ export function RobuxPlusAcknowledgementLink({
   return (
     <>
       <Link
+        ref={linkRef}
+        data-art-visible={inView}
         href={href}
         className={className}
         onClick={(event) => {
