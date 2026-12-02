@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="face" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#faf3ff"/><stop offset=".42" stop-color="#d7b6ff"/><stop offset="1" stop-color="#9163e8"/>
+    </linearGradient>
+    <path id="token" fill-rule="evenodd" d="M120 55 177 88v65l-57 33-57-33V88z M100 101v39h40v-39z"/>
+  </defs>
+  <g transform="rotate(-13 120 120)">
+    <use href="#token" x="6" y="9" fill="#6945aa"/>
+    <use href="#token" fill="url(#face)" stroke="#f9efff" stroke-width="1"/>
+  </g>
+  <path fill="#fffaf4" d="m183 54 2 7 7 2-7 2-2 7-2-7-7-2 7-2zM55 158l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z"/>
+</svg>

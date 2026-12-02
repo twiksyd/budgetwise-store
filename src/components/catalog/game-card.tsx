@@ -29,6 +29,7 @@ export function GameCard({
   const isComingSoon = game.availability_status === "coming_soon";
   const isUnavailable = game.availability_status === "temporarily_unavailable";
   const isRobuxPlus = isRobuxPlusGame(game.id);
+  const iconUrl = isRobuxPlus ? robuxPlusPresentation.iconUrl : game.icon_url;
   const displayName = isRobuxPlus ? robuxPlusPresentation.displayName : game.name;
   // Secondary line: product count always; the category (or Robux Plus
   // processing time) only where the shelf has room for it.
@@ -38,13 +39,14 @@ export function GameCard({
     <div
       className={cn(
         "bg-muted relative flex shrink-0 items-center justify-center overflow-hidden",
+        isRobuxPlus && "robux-plus-art",
         isShelf ? "aspect-[4/3]" : "aspect-square",
       )}
       style={game.color ? { backgroundColor: `${game.color}1a` } : undefined}
     >
-      {game.icon_url ? (
+      {iconUrl ? (
         <Image
-          src={game.icon_url}
+          src={iconUrl}
           alt={displayName}
           fill
           priority={priority}
@@ -57,7 +59,7 @@ export function GameCard({
             "object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
             isUnavailable
               ? "grayscale-[0.6] opacity-70"
-              : "saturate-90 group-hover:scale-[1.06]",
+              : !isRobuxPlus && "saturate-90 group-hover:scale-[1.06]",
           )}
         />
       ) : (
@@ -67,7 +69,7 @@ export function GameCard({
           className="text-5xl opacity-20"
         />
       )}
-      {!isUnavailable && (
+      {!isUnavailable && !isRobuxPlus && (
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       )}
       {isUnavailable && <UnavailableRibbon />}

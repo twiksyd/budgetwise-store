@@ -697,3 +697,25 @@
     animation: none;
   }
 }
+
+
+.robux-plus-art {
+  background-image: radial-gradient(ellipse at 68% 28%, #fff2e5, transparent 52%), linear-gradient(145deg, #ede3ff, #dcc4fc 55%, #b8a4ef);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .robux-plus-art img {
+    animation: robux-token-float 3.6s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  [data-art-visible="true"] .robux-plus-art img {
+    animation-play-state: running;
+  }
+}
+@keyframes robux-token-float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5%) rotate(3deg);
+  }
+}
