@@ -44,7 +44,17 @@ export function GameCard({
       )}
       style={game.color ? { backgroundColor: `${game.color}1a` } : undefined}
     >
-      {iconUrl ? (
+      {isRobuxPlus ? (
+        <span aria-hidden="true" className="robux-coin">
+          {[-3, -2, -1, 0, 1, 2, 3].map((depth) => (
+            <span
+              key={depth}
+              className={Math.abs(depth) === 3 ? "robux-coin-face" : "robux-coin-edge"}
+              style={{ transform: `translateZ(${depth}px)` }}
+            />
+          ))}
+        </span>
+      ) : iconUrl ? (
         <Image
           src={iconUrl}
           alt={displayName}
