@@ -701,21 +701,48 @@
 
 .robux-plus-art {
   background-image: radial-gradient(ellipse at 68% 28%, #fff2e5, transparent 52%), linear-gradient(145deg, #ede3ff, #dcc4fc 55%, #b8a4ef);
+  perspective: 500px;
+}
+.robux-coin {
+  position: relative;
+  width: 51%;
+  aspect-ratio: 120 / 132;
+  transform-style: preserve-3d;
+  transform: rotateZ(-13deg) rotateY(-18deg);
+}
+.robux-coin > span {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("/icons/robux-token-mask.svg") center / contain no-repeat;
+  mask: url("/icons/robux-token-mask.svg") center / contain no-repeat;
+}
+.robux-coin-edge {
+  background: linear-gradient(130deg, #e8d4ff, #8155b7 48%, #583481);
+}
+.robux-coin-face {
+  background: linear-gradient(140deg, #fff6ff, #d7b6ff 33%, #af85e9 60%, #9260da 88%, #e2c8ff);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .robux-plus-art img {
-    animation: robux-token-float 3.6s ease-in-out infinite;
-    animation-play-state: paused;
+  .robux-plus-art { --coin-play-state: paused; }
+  [data-art-visible="true"] .robux-plus-art { --coin-play-state: running; }
+  .robux-coin {
+    animation: robux-coin-flip 3.6s ease-in-out infinite;
+    animation-play-state: var(--coin-play-state);
   }
-  [data-art-visible="true"] .robux-plus-art img {
-    animation-play-state: running;
+  .robux-coin-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, #fff6e9d9 48%, transparent 64%);
+    animation: robux-coin-shimmer 3.6s linear infinite;
+    animation-play-state: var(--coin-play-state);
   }
 }
-@keyframes robux-token-float {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-2.5%) rotate(3deg);
-  }
+@keyframes robux-coin-flip {
+  0%, 18% { transform: rotateZ(-13deg) rotateY(-18deg); }
+  76%, 100% { transform: rotateZ(-13deg) rotateY(342deg); }
+}
+@keyframes robux-coin-shimmer {
+  0%, 47% { transform: translateX(-105%); }
+  81%, 100% { transform: translateX(105%); }
 }
