@@ -654,6 +654,12 @@ type StoreGamepassViewRow = {
 export type AdminDatabase = {
   public: {
     Tables: {
+      store_pass_highlights: {
+        Row: import("./pass-highlight").HighlightRow;
+        Insert: import("./pass-highlight").HighlightRow;
+        Update: Partial<import("./pass-highlight").HighlightRow>;
+        Relationships: [];
+      };
       gamepasses: {
         Row: GamepassRow;
         Insert: never;

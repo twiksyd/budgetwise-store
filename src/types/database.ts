@@ -27,6 +27,12 @@ import type {
 export type Database = {
   public: {
     Tables: {
+      store_pass_highlights: {
+        Row: import("./pass-highlight").HighlightRow;
+        Insert: import("./pass-highlight").HighlightRow;
+        Update: Partial<import("./pass-highlight").HighlightRow>;
+        Relationships: [];
+      };
       // Store-owned cache table (see
       // supabase/migrations/0006_roblox_gamepass_icon_cache.sql and
       // 0008_roblox_sync_change_tracking.sql) — a real table, not a view,
@@ -188,4 +194,4 @@ export type Database = {
 
 export type StoreGame = Database["public"]["Views"]["store_games"]["Row"];
 export type StoreGamepass =
-  Database["public"]["Views"]["store_gamepasses"]["Row"];
+  Database["public"]["Views"]["store_gamepasses"]["Row"] & { highlight?: import("./pass-highlight").PassHighlight };

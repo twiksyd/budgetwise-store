@@ -45,6 +45,7 @@ export interface CatalogProductLayoutProduct {
   id: string;
   gameId: string;
   name: string;
+  highlight?: import("@/types/pass-highlight").PassHighlight;
   displayName: string | null;
   robuxAmount: number;
   price: number;
@@ -179,6 +180,7 @@ async function getCatalogProductLayoutData(
     sectionsResult,
     presentationResult,
     displayNamesResult,
+    highlights,
   ] = await Promise.all([
     supabase
       .from("store_gamepasses")
@@ -198,6 +200,7 @@ async function getCatalogProductLayoutData(
       .from("store_product_display_names")
       .select("gamepass_id, display_name")
       .in("game_id", gameIds),
+    supabase.from("store_pass_highlights").select("gamepass_id,mode"),
   ]);
 
   if (productsResult.error) throw productsResult.error;
@@ -214,6 +217,8 @@ async function getCatalogProductLayoutData(
     throw displayNamesResult.error;
   }
 
+  if (highlights.error) throw highlights.error;
+  const modes = new Map(highlights.data.map(row => [row.gamepass_id,row.mode]));
   const productRows = productsResult.data ?? [];
   const displayNameByProductId = new Map(
     (displayNamesResult.error ? [] : (displayNamesResult.data ?? [])).map(
@@ -269,6 +274,7 @@ async function getCatalogProductLayoutData(
       id: product.id,
       gameId: product.game_id,
       name: product.name,
+      highlight: modes.get(product.id),
       displayName: displayNameByProductId.get(product.id) ?? null,
       robuxAmount: product.robux_amount,
       price: product.price,

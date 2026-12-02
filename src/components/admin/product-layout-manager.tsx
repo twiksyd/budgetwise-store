@@ -18,6 +18,7 @@ import {
   resetProductLayoutAction,
   resetProductCardAccentSettingsAction,
   saveProductDisplayNameAction,
+  savePassHighlight,
   saveProductLayoutAction,
   saveProductCardAccentSettingsAction,
 } from "@/app/admin/(protected)/catalog-layout/actions";
@@ -162,6 +163,8 @@ function ProductRow({
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(product.displayName ?? "");
   const [namePending, startNameTransition] = useTransition();
+  const [highlight, setHighlight] = useState<string>(product.highlight ?? "auto");
+  const [savingHighlight, startHighlight] = useTransition();
   const customerName = product.displayName?.trim() || product.name;
 
   function saveDisplayName(displayName: string | null) {
@@ -228,6 +231,16 @@ function ProductRow({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+        <select className="rounded-md border bg-background p-2 text-sm" aria-label={`Highlight for ${customerName}`} value={highlight}
+          disabled={disabled || savingHighlight}
+          onChange={e => { const value = e.target.value; startHighlight(async () => {
+            const result = await savePassHighlight(product.id, value);
+            if (result.success) { setHighlight(value); toast.success("Highlight saved"); }
+            else toast.error(result.error ?? "Could not save highlight");
+          }); }}>
+          <option value="auto">Automatic badge</option><option value="standard">Standard</option>
+          <option value="new">Newly Added</option><option value="best-value">Best Value</option>
+        </select>
         <Button
           type="button"
           size="sm"

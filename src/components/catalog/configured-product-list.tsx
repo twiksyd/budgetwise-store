@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Gamepad2 } from "lucide-react";
 import { GamepassCard } from "@/components/catalog/gamepass-card";
+import { newPassesFirst, prioritizeSections } from "@/lib/pass-priority";
 import type { ProductBadgeValue } from "@/components/catalog/product-badge";
 import {
   BackToCategoriesButton,
@@ -35,7 +36,7 @@ const item: Variants = {
 };
 
 export function ConfiguredProductList({
-  sections,
+  sections: originalSections,
   gameId,
   gameSlug,
   gameName,
@@ -57,6 +58,7 @@ export function ConfiguredProductList({
   cardBackgroundUrls?: Map<string, string>;
   accentSettings?: ProductCardAccentSettings;
 }) {
+  const sections = useMemo(() => prioritizeSections(originalSections), [originalSections]);
   const [query, setQuery] = useState("");
   const normalizedQuery = normalizeSearchText(query);
   const totalItemCount = useMemo(
@@ -150,7 +152,7 @@ export function ConfiguredProductList({
               animate="show"
               className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
             >
-              {section.items.map((gamepass) => {
+              {[...section.items].sort(newPassesFirst).map((gamepass) => {
                 const category = getProductCategory(gamepass.name);
                 const isBestValue = gamepass.id === bestValueId;
                 const badge: ProductBadgeValue | null = isBestValue

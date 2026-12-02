@@ -1,3 +1,4 @@
+import { HighlightEdge } from "@/components/catalog/highlight-edge";
 import Image from "next/image";
 import { Gamepad2 } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
@@ -77,7 +78,7 @@ export function GamepassCard({
     ? "out-of-stock"
     : isComingSoon
       ? "coming-soon"
-      : (badge ?? null);
+      : gamepass.highlight === "standard" ? null : (gamepass.highlight ?? badge ?? null);
 
   const ctaLabel = isOutOfStock
     ? "Out of stock"
@@ -92,14 +93,16 @@ export function GamepassCard({
       <Reveal y={14} className="h-full">
       <div
         data-product-tile
+        data-highlight={displayBadge}
         className={cn(
           "surface-premium surface-premium-hover group relative flex h-full flex-col overflow-hidden rounded-xl p-3.5",
-          featured &&
+          featured && !gamepass.highlight &&
             "border-gold/50 bg-gold/5 border-2 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_42px_-18px_color-mix(in_oklch,var(--gold)_38%,transparent)]",
           isUnavailable && "opacity-70",
         )}
       >
-        <CardBackgroundLayer src={cardBackgroundUrl} />
+        {(displayBadge === "new" || displayBadge === "best-value") && <HighlightEdge />}
+      <CardBackgroundLayer src={cardBackgroundUrl} />
 
         <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -137,12 +140,14 @@ export function GamepassCard({
     <Reveal y={14} className="h-full">
     <div
       data-product-tile
+        data-highlight={displayBadge}
       className={cn(
         "surface-premium surface-premium-hover group relative flex h-full flex-col overflow-hidden rounded-xl p-3.5",
-        featured && "border-gold/60 bg-gold/[0.04]",
+        featured && !gamepass.highlight && "border-gold/60 bg-gold/[0.04]",
         isUnavailable && "opacity-70",
       )}
     >
+      {(displayBadge === "new" || displayBadge === "best-value") && <HighlightEdge />}
       <CardBackgroundLayer src={cardBackgroundUrl} />
       {!cardBackgroundUrl && (
         <ProductCardArtworkAccent

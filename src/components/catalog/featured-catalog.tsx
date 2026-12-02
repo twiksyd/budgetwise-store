@@ -1,0 +1,51 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+type Slide = { slug: string; name: string; icon: string | null; art: string };
+export function FeaturedCatalog({slides}: {slides: Slide[]}) {
+  const [active, setActive] = useState(0);
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || slides.length < 2) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    function schedule() {
+      clearInterval(timer);
+      if (visible && !document.hidden && !reduced.matches && !el?.matches(":focus-within"))
+        timer = setInterval(() => setActive(i => (i + 1) % slides.length), 6500);
+    }
+    const observer = new IntersectionObserver(([entry]) => {visible = entry.isIntersecting; schedule()});
+    observer.observe(el);
+    document.addEventListener("visibilitychange",schedule);
+    reduced.addEventListener("change",schedule);
+    el.addEventListener("focusin",schedule);
+    el.addEventListener("focusout",schedule);
+    return () => {clearInterval(timer); observer.disconnect(); document.removeEventListener("visibilitychange",schedule); reduced.removeEventListener("change",schedule); el.removeEventListener("focusin",schedule); el.removeEventListener("focusout",schedule)};
+  },[slides.length]);
+  useEffect(() => {
+    const key = "bw-games-return";
+    try {
+      const saved = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      if (saved) requestAnimationFrame(() => window.scrollTo(0, Number(saved) || 0));
+    } catch { /* Storage can be disabled in a private browsing context. */ }
+    function remember(event: MouseEvent) {
+      const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href^='/games/']") : null;
+      if (anchor && !event.ctrlKey && !event.metaKey) {
+        try { sessionStorage.setItem(key, String(window.scrollY)); } catch {}
+      }
+    }
+    document.addEventListener("click", remember, true);
+    return () => document.removeEventListener("click", remember, true);
+  }, []);
+  if (!slides.length) return null;
+  return <section ref={root} className="game-masthead catalog-feature" aria-label="Featured games">
+    {slides.map((slide,i) => <Link href={`/games/${slide.slug}`} key={slide.slug} className="catalog-slide" data-active={active===i} inert={active!==i} aria-hidden={active!==i}>
+      <img alt="" className="mast-art" src={slide.art} fetchPriority={i===0?"high":"low"}/>
+      <div className="mast-content"><div className="feature-label">{slide.icon && <img alt="" src={slide.icon}/>} Featured game</div><strong>{slide.name}</strong></div>
+    </Link>)}
+  </section>;
+}

@@ -102,11 +102,11 @@ export function RouteTransitionShell({
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={pathname}
-          initial={getInitialState(kind, reduceMotion)}
+          initial={reduceMotion ? false : pathname.startsWith("/games") ? { opacity: 0 } : getInitialState(kind, false)}
           animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-          exit={getExitState(kind, reduceMotion)}
+          exit={pathname.startsWith("/games") ? { opacity: 1 } : getExitState(kind, reduceMotion)}
           transition={{
-            duration: reduceMotion ? 0.08 : kind === "cart" ? 0.24 : 0.2,
+            duration: reduceMotion ? 0 : kind === "cart" ? 0.24 : 0.2,
             ease: [0.22, 1, 0.36, 1],
           }}
           // No viewport-height spacer: <main> is flex-1 in the body's

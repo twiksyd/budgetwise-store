@@ -437,3 +437,18 @@ export async function resetProductCardAccentSettingsAction(
   revalidateCatalogLayout();
   return { success: true };
 }
+
+export async function savePassHighlight(id: string, mode: string): Promise<CatalogLayoutActionResult> {
+  await requireAdmin();
+  const invalid = await validateGamepassId(id);
+  if (invalid) return { success: false, error: invalid };
+  if (mode !== "auto" && mode !== "new" && mode !== "best-value" && mode !== "standard") {
+    return { success: false, error: "Unknown highlight" };
+  }
+  const table = createAdminClient().from("store_pass_highlights");
+  const { error } = mode === "auto" ? await table.delete().eq("gamepass_id", id)
+    : await table.upsert({ gamepass_id: id, mode });
+  if (error) return { success: false, error: error.message };
+  revalidateCatalogLayout();
+  return { success: true };
+}

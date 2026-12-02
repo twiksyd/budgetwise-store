@@ -9,6 +9,8 @@ import { isRobuxPlusGame, robuxPlusPresentation } from "@/config/robux-products"
 import { cn } from "@/lib/utils";
 import type { StoreGame } from "@/types/database";
 
+const needsTitle = new Set(["robux-plus","karinderya","run-a-sari-sari-store","ihaw-ihaw","grow-a-garden-2","steal-an-egg","iron-soul-dungeon","evomon","storage-hunters","catch-and-tame","build-a-ring-farm","keyboard-escape-candy-chocolate","anime-fighting-simulator-endless","redliner","run-a-restaurant","strongest-battlegrounds","wizard-alchemy"]);
+
 export function GameCard({
   game,
   productCount,
@@ -34,6 +36,7 @@ export function GameCard({
   // Secondary line: product count always; the category (or Robux Plus
   // processing time) only where the shelf has room for it.
   const meta = !showCategory ? null : isRobuxPlus ? "1-8 hrs" : game.category;
+
 
   const artwork = (
     <div
@@ -92,8 +95,9 @@ export function GameCard({
       {!isComingSoon && !isUnavailable && game.is_discounted && (
         <Badge className="absolute top-2.5 right-2.5">Sale</Badge>
       )}
+      {!isShelf && (needsTitle.has(game.slug) || !iconUrl) && <span className="cover-name">{displayName}</span>}
       {isRobuxPlus && !isUnavailable && (
-        <div className="absolute top-2.5 left-2.5 rounded-xl border border-[rgba(239,68,68,0.35)] bg-[rgba(248,113,113,0.20)] px-2.5 py-1.5 text-red-900 shadow-[0_8px_22px_-16px_rgba(239,68,68,0.80)] backdrop-blur-sm">
+        <div className="absolute bottom-2 left-2 rounded-xl border border-[rgba(239,68,68,0.35)] bg-[rgba(248,113,113,0.20)] px-2.5 py-1.5 text-red-900 shadow-[0_8px_22px_-16px_rgba(239,68,68,0.80)] backdrop-blur-sm">
           <p className="text-[10px] leading-none font-black tracking-[0.16em]">
             {robuxPlusPresentation.badge}
           </p>
@@ -155,7 +159,7 @@ export function GameCard({
     return (
       <div className="surface-premium flex h-full cursor-default flex-col overflow-hidden rounded-xl">
         {artwork}
-        {details}
+        {isShelf ? details : <span className="sr-only">{displayName}</span>}
       </div>
     );
   }
@@ -172,7 +176,7 @@ export function GameCard({
         className={className}
       >
         {artwork}
-        {details}
+        {isShelf ? details : <span className="sr-only">{displayName}</span>}
       </RobuxPlusAcknowledgementLink>
     );
   }
@@ -180,7 +184,7 @@ export function GameCard({
   return (
     <Link href={`/games/${game.slug}`} className={className}>
       {artwork}
-      {details}
+      {isShelf ? details : <span className="sr-only">{displayName}</span>}
     </Link>
   );
 }

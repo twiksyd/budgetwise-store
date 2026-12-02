@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Gamepad2, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { GamepassCard } from "@/components/catalog/gamepass-card";
+import { newPassesFirst, prioritizeSections } from "@/lib/pass-priority";
 import type { ProductBadgeValue } from "@/components/catalog/product-badge";
 import {
   BackToCategoriesButton,
@@ -73,7 +74,7 @@ export function BloxFruitsProductList({
   cardBackgroundUrls?: Map<string, string>;
   accentSettings?: ProductCardAccentSettings;
 }) {
-  const sections = groupBloxFruitsProducts(gamepasses);
+  const sections = prioritizeSections(groupBloxFruitsProducts(gamepasses));
   const [query, setQuery] = useState("");
   const normalizedQuery = normalizeSearchText(query);
 
@@ -170,7 +171,7 @@ export function BloxFruitsProductList({
               animate="show"
               className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
             >
-              {items.map((gamepass) => {
+              {[...items].sort(newPassesFirst).map((gamepass) => {
                 const isBestValue = gamepass.id === bestValueId;
                 const badge: ProductBadgeValue | null = isBestValue
                   ? "best-value"

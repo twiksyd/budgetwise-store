@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
-  ChevronRight,
+  ChevronLeft,
   Clock,
   Construction,
   Gamepad2,
@@ -26,7 +26,7 @@ import { BloxFruitsProductList } from "@/components/catalog/blox-fruits-product-
 import { GrowAGarden2ProductList } from "@/components/catalog/grow-a-garden-2-product-list";
 import { ConfiguredProductList } from "@/components/catalog/configured-product-list";
 import { EmptyState } from "@/components/shared/empty-state";
-import { OrderingProgress } from "@/components/ordering/ordering-progress";
+import { featuredArtwork } from "@/config/featured-art";
 import {
   RobuxPlusPageGate,
   RobuxPlusPreorderReminder,
@@ -124,20 +124,16 @@ export default async function GameDetailPage({ params }: Props) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-6 pt-4 pb-10 sm:pt-10 sm:pb-14">
+    <div className="bw-game mx-auto max-w-5xl px-4 pb-10 sm:px-6">
       {isRobuxPlus && <RobuxPlusPageGate />}
-      <OrderingProgress currentStep={2} />
+
       <ChatPricelistBanner gameId={game.id} />
 
-      <nav className="text-muted-foreground mt-4 flex items-center gap-1.5 text-xs sm:mt-6 sm:text-sm">
-        <Link href="/games" className="hover:text-foreground transition-colors">
-          Games
-        </Link>
-        <ChevronRight className="size-3.5" />
-        <span className="text-foreground">{displayGameName}</span>
-      </nav>
-
-      <section className="mt-4 flex items-center gap-3.5 sm:gap-6">
+      <div className="game-masthead">
+        {(featuredArtwork[gameSlug] || game.icon_url) && <img className="mast-art" alt="" src={featuredArtwork[gameSlug] || game.icon_url!} />}
+        <div className="mast-content">
+        <Link href="/games" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold"><ChevronLeft size={15} /> All games</Link>
+      <section className="flex items-center gap-3.5 sm:gap-6">
         <div
           className="surface-premium relative flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-28 sm:rounded-xl"
           style={game.color ? { backgroundColor: `${game.color}1a` } : undefined}
@@ -175,6 +171,8 @@ export default async function GameDetailPage({ params }: Props) {
           </h1>
         </div>
       </section>
+        </div>
+      </div>
 
       <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-xs">
         <ShieldCheck className="size-3.5 shrink-0" aria-hidden />

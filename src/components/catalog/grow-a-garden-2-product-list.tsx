@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Egg } from "lucide-react";
 import { GamepassCard } from "@/components/catalog/gamepass-card";
+import { newPassesFirst } from "@/lib/pass-priority";
 import type { ProductBadgeValue } from "@/components/catalog/product-badge";
 import {
   BackToCategoriesButton,
@@ -85,7 +86,7 @@ function ProductGrid({
         category === "currency" ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-3",
       )}
     >
-      {items.map((gamepass) => {
+      {[...items].sort(newPassesFirst).map((gamepass) => {
         const isBestValue = gamepass.id === bestValueId;
         const badge: ProductBadgeValue | null = isBestValue
           ? "best-value"

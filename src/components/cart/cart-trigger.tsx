@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingBag } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCartStore, selectCartCount } from "@/stores/cart-store";
 import { useUIStore } from "@/stores/ui-store";
@@ -16,9 +16,9 @@ export function CartTrigger() {
       aria-label={`Open cart${count > 0 ? ` (${count} items)` : ""}`}
       onClick={openCart}
       data-cart-target
-      className="relative"
+      className="relative size-11 text-[#382735] dark:text-foreground"
     >
-      <ShoppingBag className="size-4" />
+      <ShoppingCart className="size-6" />
       {count > 0 && (
         <span
           key={count}

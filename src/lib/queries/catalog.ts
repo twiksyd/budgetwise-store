@@ -237,7 +237,11 @@ export async function getGamepassesByGameId(
     .order("robux_amount", { ascending: true });
 
   if (error) throw error;
-  return data;
+  if (!data.length) return [];
+  const flags = await supabase.from("store_pass_highlights").select("gamepass_id,mode").in("gamepass_id", data.map(p => p.id));
+  if (flags.error) console.error("Gamepass highlights unavailable", flags.error.message);
+  const modes = new Map(flags.data?.map(row => [row.gamepass_id, row.mode]));
+  return data.map(p => ({ ...p, highlight: modes.get(p.id) }));
 }
 
 // Official Roblox Game Pass artwork, pre-resolved and cached by

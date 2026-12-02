@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { GamepassCard } from "@/components/catalog/gamepass-card";
+import { newPassesFirst, prioritizeSections } from "@/lib/pass-priority";
 import type { ProductBadgeValue } from "@/components/catalog/product-badge";
 import {
   BackToCategoriesButton,
@@ -82,7 +83,7 @@ export function GamepassList({
         g.availability_status !== "coming_soon",
     ),
   );
-  const sections = groupByCategory(gamepasses);
+  const sections = prioritizeSections(groupByCategory(gamepasses));
   const [query, setQuery] = useState("");
   const normalizedQuery = normalizeSearchText(query);
 
@@ -183,7 +184,7 @@ export function GamepassList({
                   : "sm:grid-cols-2 xl:grid-cols-3",
               )}
             >
-              {items.map((gamepass) => {
+              {[...items].sort(newPassesFirst).map((gamepass) => {
                 const isBestValue = gamepass.id === bestValueId;
                 const badge: ProductBadgeValue | null = isBestValue
                   ? "best-value"

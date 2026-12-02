@@ -3,7 +3,7 @@ export type ProductBadgeKind = "most-popular" | "recommended" | "new";
 export const productBadgeLabels: Record<ProductBadgeKind, string> = {
   "most-popular": "Popular",
   recommended: "Recommended",
-  new: "New",
+  new: "Newly Added",
 };
 
 // Business-owner-editable: mark specific gamepasses (by id, from
