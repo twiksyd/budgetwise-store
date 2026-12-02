@@ -62,6 +62,12 @@ jobs:
           SUPABASE_BUILD_MOCK_URL: http://127.0.0.1:54321
           ROBLOX_IDENTITY_SOURCE: json
         run: |
+          setting=$(curl --fail --silent --show-error \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/store_settings?id=eq.true&select=robux_via_link_enabled")
+          BUILD_VIA_LINK_ENABLED=$(jq -r 'if length == 1 and (.[0].robux_via_link_enabled | type) == "boolean" then .[0].robux_via_link_enabled else error("Missing Via Link visibility setting") end' <<< "$setting")
+          export BUILD_VIA_LINK_ENABLED
           node scripts/mock-supabase-build.mjs > "$RUNNER_TEMP/mock-supabase.log" 2>&1 &
           mock_pid=$!
           trap 'kill "$mock_pid" 2>/dev/null || true' EXIT

@@ -47,7 +47,7 @@ const server = http.createServer((request, response) => {
       scheduled_status: null,
       scheduled_at: null,
       scheduled_reopen_at: null,
-      robux_via_link_enabled: true,
+      robux_via_link_enabled: process.env.BUILD_VIA_LINK_ENABLED === "true",
     });
   }
 
