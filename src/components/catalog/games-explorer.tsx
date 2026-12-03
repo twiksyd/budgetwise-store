@@ -67,34 +67,23 @@ export function GamesExplorer({
     [productCounts, robuxViaLinkEnabled],
   );
 
-  const robuxGames = useMemo(() => {
-    const byId = new Map(games.map((g) => [g.id, g]));
-    const configured = robuxGameIds
-      .map((id) => byId.get(id))
-      .filter((g): g is StoreGame => g !== undefined)
-      .filter(
-        (g) =>
-          g.availability_status !== "available" ||
-          (productCountsWithRobux[g.id] ?? 0) > 0,
-      );
-    const viaLink =
-      (productCountsWithRobux[robuxViaLinkGame.id] ?? 0) > 0
-        ? [robuxViaLinkGame]
-        : [];
-    return [...viaLink, ...configured];
+  const visibleGames = useMemo(() => {
+    const ordered = games.filter((game) =>
+      !robuxGameIds.includes(game.id) ||
+      game.availability_status !== "available" ||
+      (productCountsWithRobux[game.id] ?? 0) > 0,
+    );
+    return productCountsWithRobux[robuxViaLinkGame.id] > 0
+      ? [robuxViaLinkGame, ...ordered]
+      : ordered;
   }, [games, productCountsWithRobux]);
-
-  const catalogGames = useMemo(
-    () => games.filter((g) => !robuxGameIds.includes(g.id)),
-    [games],
-  );
 
   const categories = useMemo(() => {
     const unique = new Set(
-      catalogGames.map((g) => g.category).filter((c): c is string => Boolean(c)),
+      games.filter((g) => !robuxGameIds.includes(g.id)).map((g) => g.category).filter((c): c is string => Boolean(c)),
     );
     return Array.from(unique).sort();
-  }, [catalogGames]);
+  }, [games]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -103,12 +92,11 @@ export function GamesExplorer({
       normalizedQuery.length === 0 ||
       searchableName(game).toLowerCase().includes(normalizedQuery);
 
-    const games = catalogGames.filter(
-      (game) => matchesQuery(game) && (!category || game.category === category),
+    const matches = visibleGames.filter((game) =>
+      matchesQuery(game) && (!category || (
+        !robuxGameIds.includes(game.id) && game.category === category
+      )),
     );
-    // Robux cards belong to no game category: they show in "All" only.
-    const robux = category ? [] : robuxGames.filter(matchesQuery);
-    const matches = [...robux, ...games];
 
     if (!normalizedQuery) return matches;
 
@@ -117,7 +105,7 @@ export function GamesExplorer({
       return name === normalizedQuery ? 0 : name.startsWith(normalizedQuery) ? 1 : 2;
     };
     return [...matches].sort((a, b) => score(a) - score(b));
-  }, [catalogGames, robuxGames, normalizedQuery, category]);
+  }, [visibleGames, normalizedQuery, category]);
 
   const isFiltering = normalizedQuery.length > 0 || category !== null;
 
@@ -212,7 +200,7 @@ export function GamesExplorer({
 
       <div className="border-border/60 mt-12 border-t pt-5">
         <CatalogStats
-          gameCount={catalogGames.length + robuxGames.length}
+          gameCount={visibleGames.length}
           productCount={Object.values(productCounts).reduce((a, b) => a + b, 0)}
         />
       </div>

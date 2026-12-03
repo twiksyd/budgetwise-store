@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-type Slide = { slug: string; name: string; icon: string | null; art: string };
+type Slide = { slug: string; name: string; icon: string | null; art: string | null };
 export function FeaturedCatalog({slides}: {slides: Slide[]}) {
   const [active, setActive] = useState(0);
   const root = useRef<HTMLElement>(null);
@@ -56,7 +56,7 @@ export function FeaturedCatalog({slides}: {slides: Slide[]}) {
   if (!slides.length) return null;
   return <section ref={root} className="game-masthead catalog-feature" aria-label="Featured games">
     {slides.map((slide,i) => <Link href={`/games/${slide.slug}`} key={slide.slug} className="catalog-slide" data-active={active===i} inert={active!==i} aria-hidden={active!==i}>
-      <img alt="" className="mast-art" src={slide.art} fetchPriority={i===0?"high":"low"}/>
+      {slide.art && <img alt="" className="mast-art" src={slide.art} fetchPriority={i===0?"high":"low"}/>}
       <div className="mast-content"><div className="feature-label">{slide.icon && <img alt="" src={slide.icon}/>} Featured game</div><strong>{slide.name}</strong></div>
     </Link>)}
   </section>;
