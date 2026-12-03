@@ -102,7 +102,8 @@ export function RouteTransitionShell({
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={pathname}
-          initial={reduceMotion ? false : pathname.startsWith("/games") ? { opacity: 0 } : getInitialState(kind, false)}
+          data-route-entry={kind}
+          initial={reduceMotion || kind === "catalog" ? false : pathname.startsWith("/games") ? { opacity: 0 } : getInitialState(kind, false)}
           animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
           exit={pathname.startsWith("/games") ? { opacity: 1 } : getExitState(kind, reduceMotion)}
           transition={{

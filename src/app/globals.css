@@ -791,3 +791,24 @@
 @keyframes bw-art-lift{0%,55%,100%{transform:rotate(2deg)}25%{transform:translateY(-3px) rotate(0deg)}}
 @keyframes bw-foil{0%{transform:translateX(-85%);opacity:0}12%{opacity:1}55%,100%{transform:translateX(85%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.catalog-slide{transition:none}}
+
+/* On entry from Home, let the featured scene settle before the catalog lifts in. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-route-entry="catalog"] .catalog-slide:first-child .mast-art {
+    animation: catalog-scene-enter 600ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  [data-route-entry="catalog"] .catalog-feature .mast-content {
+    animation: catalog-content-enter 420ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  [data-route-entry="catalog"] .bw-catalog > :nth-child(n+2) {
+    animation: catalog-content-enter 430ms 60ms cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+}
+@keyframes catalog-scene-enter {
+  from { transform: scale(1.09) translateY(-2%); opacity: .45; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes catalog-content-enter {
+  from { transform: translateY(22px); opacity: .25; }
+  to { transform: none; opacity: 1; }
+}
