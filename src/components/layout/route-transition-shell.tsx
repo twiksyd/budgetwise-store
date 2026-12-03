@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 
-type RouteMotionKind = "general" | "catalog" | "forward" | "back" | "cart";
+type RouteMotionKind = "general" | "catalog-return" | "catalog" | "forward" | "back" | "cart";
 
 function getRouteDepth(pathname: string) {
   if (pathname === "/") return 0;
@@ -23,6 +23,8 @@ function getRouteMotionKind(
   if (pathname === "/cart") return "cart";
   if (!previousPathname) return "general";
   if (previousPathname === "/" && pathname === "/games") return "catalog";
+
+  if (previousPathname.startsWith("/games/") && pathname === "/games") return "catalog-return";
 
   const previousDepth = getRouteDepth(previousPathname);
   const nextDepth = getRouteDepth(pathname);
@@ -103,7 +105,7 @@ export function RouteTransitionShell({
         <motion.div
           key={pathname}
           data-route-entry={kind}
-          initial={reduceMotion || kind === "catalog" ? false : pathname.startsWith("/games") ? { opacity: 0 } : getInitialState(kind, false)}
+          initial={reduceMotion || kind === "catalog" || kind === "catalog-return" ? false : pathname.startsWith("/games") ? { opacity: 0 } : getInitialState(kind, false)}
           animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
           exit={pathname.startsWith("/games") ? { opacity: 1 } : getExitState(kind, reduceMotion)}
           transition={{

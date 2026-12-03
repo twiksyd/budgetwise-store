@@ -30,12 +30,24 @@ export function FeaturedCatalog({slides}: {slides: Slide[]}) {
     try {
       const saved = sessionStorage.getItem(key);
       sessionStorage.removeItem(key);
-      if (saved) requestAnimationFrame(() => window.scrollTo(0, Number(saved) || 0));
+      const path = sessionStorage.getItem(key + "-path");
+      sessionStorage.removeItem(key + "-path");
+      if (saved) requestAnimationFrame(() => {
+        window.scrollTo(0, Number(saved) || 0);
+        if (!path || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const catalog = root.current?.closest(".bw-catalog");
+        const link = Array.from(catalog?.querySelectorAll<HTMLAnchorElement>("a:not(.catalog-slide)") ?? [])
+          .find(anchor => anchor.pathname === path);
+        if (link) link.animate([
+          { transform: "scale(.94)", boxShadow: "0 0 0 2px #ab83d3" },
+          { transform: "scale(1)", boxShadow: "0 0 0 6px transparent" },
+        ], { duration: 570, easing: "cubic-bezier(.2,.85,.3,1)" });
+      });
     } catch { /* Storage can be disabled in a private browsing context. */ }
     function remember(event: MouseEvent) {
       const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href^='/games/']") : null;
       if (anchor && !event.ctrlKey && !event.metaKey) {
-        try { sessionStorage.setItem(key, String(window.scrollY)); } catch {}
+        try { sessionStorage.setItem(key, String(window.scrollY)); sessionStorage.setItem(key + "-path", anchor.pathname); } catch {}
       }
     }
     document.addEventListener("click", remember, true);

@@ -739,8 +739,12 @@
   }
 }
 @keyframes robux-coin-flip {
-  0%, 18% { transform: rotateZ(-13deg) rotateY(-18deg); }
-  76%, 100% { transform: rotateZ(-13deg) rotateY(342deg); }
+  0%, 10% { transform: translateY(2%) rotateZ(-13deg) rotateY(-18deg); }
+  19% { transform: translateY(6%) rotateZ(-18deg) rotateY(-35deg); }
+  44% { transform: translateY(-19%) rotateZ(1deg) rotateY(160deg) scale(1.07); }
+  68% { transform: translateY(4%) rotateZ(-10deg) rotateY(349deg); }
+  78% { transform: translateY(-2%) rotateZ(-14deg) rotateY(337deg); }
+  90%, 100% { transform: translateY(2%) rotateZ(-13deg) rotateY(342deg); }
 }
 @keyframes robux-coin-shimmer {
   0%, 47% { transform: translateX(-105%); }
@@ -810,5 +814,33 @@
 }
 @keyframes catalog-content-enter {
   from { transform: translateY(22px); opacity: .25; }
+  to { transform: none; opacity: 1; }
+}
+
+.robux-plus-art::before {
+  content: "";
+  position: absolute;
+  width: 47%;
+  height: 10%;
+  top: 74%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #6440915e, transparent 71%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .robux-plus-art::before {
+    animation: coin-ground-shadow 3.6s ease-in-out infinite;
+    animation-play-state: var(--coin-play-state);
+  }
+  [data-route-entry="catalog-return"] .bw-catalog {
+    animation: catalog-return 360ms cubic-bezier(.19,.85,.32,1) backwards;
+  }
+}
+@keyframes coin-ground-shadow {
+  0%, 16%, 69%, 100% { transform: scale(1); opacity: .95; }
+  44% { transform: scale(.67); opacity: .48; }
+}
+@keyframes catalog-return {
+  from { transform: translateY(-16px); opacity: .55; }
   to { transform: none; opacity: 1; }
 }
