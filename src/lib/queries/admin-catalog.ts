@@ -1,6 +1,5 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { selectInChunks } from "@/lib/supabase/in-chunks";
 import type {
   GameAvailabilityStatus,
   ProductAvailabilityStatus,
@@ -54,22 +53,20 @@ export async function getAllGamesForAdmin(): Promise<AdminGame[]> {
 
 export async function getAllGamepassesForAdmin(): Promise<AdminGamepass[]> {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("gamepasses")
-    .select("id, game_id, name, is_active, availability_status")
-    .order("name", { ascending: true });
+  const [
+    { data, error },
+    { data: displayNames, error: displayNameError },
+  ] = await Promise.all([
+    supabase
+      .from("gamepasses")
+      .select("id, game_id, name, is_active, availability_status")
+      .order("name", { ascending: true }),
+    supabase
+      .from("store_product_display_names")
+      .select("gamepass_id, display_name"),
+  ]);
 
   if (error) throw error;
-
-  const gamepassIds = (data ?? []).map((gamepass) => gamepass.id);
-  const { data: displayNames, error: displayNameError } = await selectInChunks(
-    gamepassIds,
-    (chunk) =>
-      supabase
-        .from("store_product_display_names")
-        .select("gamepass_id, display_name")
-        .in("gamepass_id", chunk),
-  );
 
   if (displayNameError && !isMissingDisplayNameTableError(displayNameError)) {
     throw displayNameError;

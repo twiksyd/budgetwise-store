@@ -124,7 +124,8 @@ export async function updateRobuxViaLinkEnabledAction(
     };
   }
 
-  revalidatePath("/", "layout");
+  revalidatePath("/");
+  revalidatePath("/games", "layout");
   return { success: true };
 }
 
@@ -146,7 +147,8 @@ export async function updateGameAvailabilityAction(
 
   if (error) return { success: false, error: error.message };
 
-  revalidatePath("/", "layout");
+  revalidatePath("/");
+  revalidatePath("/games", "layout");
   return { success: true };
 }
 
@@ -168,6 +170,7 @@ export async function updateProductAvailabilityAction(
 
   if (error) return { success: false, error: error.message };
 
-  revalidatePath("/", "layout");
+  revalidatePath("/");
+  revalidatePath("/games", "layout");
   return { success: true };
 }

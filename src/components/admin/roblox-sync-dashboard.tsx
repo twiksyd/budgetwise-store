@@ -377,9 +377,9 @@ export function RobloxSyncDashboard({ data }: { data: RobloxSyncDashboardData })
           title="Configuration Coverage"
           detail="Configured games have a Roblox universe ID. Unconfigured games are not failed syncs."
         />
-        <div className="surface-premium overflow-hidden rounded-xl">
+        <div className="surface-premium overflow-x-auto rounded-xl">
           {filteredCoverage.length > 0 ? filteredCoverage.map((game) => (
-            <div key={game.gameId} className="grid gap-3 border-b p-3 last:border-b-0 lg:grid-cols-[minmax(12rem,1fr)_8rem_8rem_8rem_8rem_9rem_9rem] lg:items-center">
+            <div key={game.gameId} className="grid gap-3 border-b p-3 last:border-b-0 lg:grid-cols-[minmax(10rem,1.4fr)_minmax(0,1fr)_repeat(3,minmax(0,0.65fr))_minmax(0,0.9fr)_minmax(0,0.9fr)] lg:items-center">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{game.gameName}</p>
                 <p className="text-muted-foreground mt-0.5 text-xs">
@@ -421,7 +421,7 @@ export function RobloxSyncDashboard({ data }: { data: RobloxSyncDashboardData })
       <section className="flex flex-col gap-3">
         <SectionHeading title="Recent Per-Game Sync Logs" />
         <DateFilters fromDate={fromDate} toDate={toDate} setFromDate={setFromDate} setToDate={setToDate} />
-        <div className="surface-premium overflow-hidden rounded-xl">
+        <div className="surface-premium overflow-x-auto rounded-xl">
           {filteredLogs.length > 0 ? filteredLogs.map((log) => (
             <SyncLogRow
               key={log.id}

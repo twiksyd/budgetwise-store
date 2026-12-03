@@ -70,9 +70,8 @@ async function validateGameIds(gameIds: string[]) {
 }
 
 function revalidateCatalogLayout() {
-  revalidatePath("/", "layout");
+  revalidatePath("/");
   revalidatePath("/games", "layout");
-  revalidatePath("/admin/catalog-layout");
 }
 
 async function validateGameId(gameId: string) {

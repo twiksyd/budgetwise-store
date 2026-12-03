@@ -31,10 +31,26 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // Touching getUser() is what actually triggers the refresh when the
-  // access token is stale — a no-op read would leave expired sessions in
-  // place until they hard-fail elsewhere.
-  await supabase.auth.getUser();
+  // Refresh the session cookie only when the access token is expired or within
+  // 5 minutes of expiring. Reading getSession() is local (zero network calls);
+  // actual authorization always runs supabase.auth.getUser() in requireAdmin()
+  // / requireCustomer() on the server. Skipping redundant getUser() in
+  // middleware saves an entire sequential Supabase Auth round-trip on every
+  // admin navigation and server action.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  const REFRESH_WINDOW_SECONDS = 300;
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const needsRefresh =
+    !session ||
+    !session.expires_at ||
+    session.expires_at - nowSeconds <= REFRESH_WINDOW_SECONDS;
+
+  if (needsRefresh) {
+    await supabase.auth.getUser();
+  }
 
   return response;
 }

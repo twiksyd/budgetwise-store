@@ -296,12 +296,15 @@ export async function getRobloxSyncDashboardData(): Promise<RobloxSyncDashboardD
     productsByGameId.set(product.game_id, list);
   }
 
+  const productGameIdById = new Map(
+    products.map((product) => [product.id, product.game_id]),
+  );
   const cacheByProductId = new Map(
     cacheRows.map((row) => [row.gamepass_id, row]),
   );
   const cacheByGameId = new Map<string, typeof cacheRows>();
   for (const row of cacheRows) {
-    const gameId = products.find((product) => product.id === row.gamepass_id)?.game_id;
+    const gameId = productGameIdById.get(row.gamepass_id);
     if (!gameId) continue;
     const list = cacheByGameId.get(gameId) ?? [];
     list.push(row);

@@ -29,6 +29,7 @@ export function AdminNav() {
         <Link
           key={href}
           href={href}
+          prefetch={false}
           className="hover:bg-muted inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5"
         >
           {Icon && <Icon className="size-3.5" />}

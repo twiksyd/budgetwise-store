@@ -19,20 +19,25 @@ export function LoginForm() {
     setError(null);
     setIsSubmitting(true);
 
-    const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (signInError) {
-      setError("Incorrect email or password.");
+      if (signInError) {
+        setError("Incorrect email or password.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      router.replace("/admin/store-operations");
+      router.refresh();
+    } catch {
+      setError("Could not reach the login server. Please try again.");
       setIsSubmitting(false);
-      return;
     }
-
-    router.replace("/admin/store-operations");
-    router.refresh();
   }
 
   return (

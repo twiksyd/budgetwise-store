@@ -51,16 +51,22 @@ export function ProductAvailabilityAccordion({
     setPendingId(gamepassId);
 
     startTransition(async () => {
-      const result = await updateProductAvailabilityAction(
-        gamepassId,
-        status,
-      );
-      setPendingId(null);
-      if (result.success) {
-        toast.success("Product availability updated.");
-      } else {
+      try {
+        const result = await updateProductAvailabilityAction(
+          gamepassId,
+          status,
+        );
+        if (result.success) {
+          toast.success("Product availability updated.");
+        } else {
+          setStatuses((prev) => new Map(prev).set(gamepassId, previous));
+          toast.error(result.error ?? "Something went wrong.");
+        }
+      } catch {
         setStatuses((prev) => new Map(prev).set(gamepassId, previous));
-        toast.error(result.error ?? "Something went wrong.");
+        toast.error("Could not update product availability. Please try again.");
+      } finally {
+        setPendingId(null);
       }
     });
   }

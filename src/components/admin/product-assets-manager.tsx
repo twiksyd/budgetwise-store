@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { Gamepad2, RotateCcw, Upload } from "lucide-react";
+import { memo, useMemo, useState, useTransition } from "react";
+import { ChevronLeft, ChevronRight, Gamepad2, RotateCcw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   removeProductCardBackgroundAction,
@@ -82,7 +82,13 @@ function ArtworkPreview({
   );
 }
 
-function ProductAssetRow({ asset }: { asset: AdminProductAsset }) {
+const PAGE_SIZE = 30;
+
+const ProductAssetRow = memo(function ProductAssetRow({
+  asset,
+}: {
+  asset: AdminProductAsset;
+}) {
   const [pending, startTransition] = useTransition();
   const artworkSourceLabel =
     asset.artworkSource === "manual" && asset.manualKind === "upload"
@@ -172,7 +178,7 @@ function ProductAssetRow({ asset }: { asset: AdminProductAsset }) {
   }
 
   return (
-    <div className="grid gap-3 border-b p-3 last:border-b-0 md:grid-cols-[minmax(18rem,1fr)_minmax(15rem,0.9fr)_minmax(18rem,1.1fr)] md:items-center">
+    <div className="grid gap-3 border-b p-3 last:border-b-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.85fr)_minmax(0,1.05fr)] lg:items-center">
       <div className="flex min-w-0 gap-3">
         <ArtworkPreview
           src={asset.artworkUrl}
@@ -346,7 +352,7 @@ function ProductAssetRow({ asset }: { asset: AdminProductAsset }) {
       </div>
     </div>
   );
-}
+});
 
 export function ProductAssetsManager({
   assets,
@@ -355,10 +361,23 @@ export function ProductAssetsManager({
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterValue>("all");
+  const [gameFilter, setGameFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+
+  const gameOptions = useMemo(() => {
+    const byId = new Map<string, string>();
+    for (const asset of assets) {
+      if (!byId.has(asset.gameId)) byId.set(asset.gameId, asset.gameName);
+    }
+    return [...byId.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [assets]);
 
   const filteredAssets = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return assets.filter((asset) => {
+      const matchesGame = gameFilter === "all" || asset.gameId === gameFilter;
       const matchesFilter =
         filter === "all" || asset.artworkSource === filter;
       const matchesQuery =
@@ -366,9 +385,17 @@ export function ProductAssetsManager({
         asset.name.toLowerCase().includes(normalizedQuery) ||
         asset.gameName.toLowerCase().includes(normalizedQuery);
 
-      return matchesFilter && matchesQuery;
+      return matchesGame && matchesFilter && matchesQuery;
     });
-  }, [assets, filter, query]);
+  }, [assets, filter, gameFilter, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAssets.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pagedAssets = useMemo(
+    () => filteredAssets.slice(pageStart, pageStart + PAGE_SIZE),
+    [filteredAssets, pageStart],
+  );
 
   const counts = useMemo(() => {
     return assets.reduce(
@@ -388,18 +415,43 @@ export function ProductAssetsManager({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 md:grid-cols-[1fr_auto]">
+      <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
         <Input
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(1);
+          }}
           placeholder="Search product or game"
           className="h-10"
         />
         <Select
-          value={filter}
-          onValueChange={(value) => setFilter(value as FilterValue)}
+          value={gameFilter}
+          onValueChange={(value) => {
+            setGameFilter(value);
+            setPage(1);
+          }}
         >
-          <SelectTrigger className="h-10 w-full md:w-56">
+          <SelectTrigger className="h-10 w-full md:w-52">
+            <SelectValue placeholder="All games" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All games</SelectItem>
+            {gameOptions.map((game) => (
+              <SelectItem key={game.id} value={game.id}>
+                {game.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={filter}
+          onValueChange={(value) => {
+            setFilter(value as FilterValue);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="h-10 w-full md:w-48">
             <SelectValue placeholder="Filter artwork" />
           </SelectTrigger>
           <SelectContent>
@@ -413,24 +465,58 @@ export function ProductAssetsManager({
         </Select>
       </div>
 
-      <div className="text-muted-foreground flex flex-wrap gap-2 text-xs">
-        <span>{assets.length} products</span>
-        <span>/</span>
-        <span>{counts.manual} manual</span>
-        <span>{counts.roblox} Roblox</span>
-        <span>{counts.placeholder} placeholder</span>
-        <span>{counts.no_match} no match</span>
-        <span>{counts.ambiguous} ambiguous</span>
+      <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap gap-2">
+          <span>
+            Showing {filteredAssets.length === 0 ? 0 : pageStart + 1}–
+            {Math.min(pageStart + PAGE_SIZE, filteredAssets.length)} of{" "}
+            {filteredAssets.length}
+          </span>
+          <span>/</span>
+          <span>{counts.manual} manual</span>
+          <span>{counts.roblox} Roblox</span>
+          <span>{counts.placeholder} placeholder</span>
+          <span>{counts.no_match} no match</span>
+          <span>{counts.ambiguous} ambiguous</span>
+        </div>
+
+        {totalPages > 1 && (
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeft className="size-3.5" />
+              Prev
+            </Button>
+            <span className="px-1.5 font-medium tabular-nums">
+              {currentPage} / {totalPages}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Next
+              <ChevronRight className="size-3.5" />
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="surface-premium overflow-hidden rounded-xl">
-        <div className="border-b px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:grid md:grid-cols-[minmax(18rem,1fr)_minmax(15rem,0.9fr)_minmax(18rem,1.1fr)]">
+        <div className="border-b px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.85fr)_minmax(0,1.05fr)]">
           <span>Product</span>
-          <span className="hidden md:block">Status</span>
-          <span className="hidden md:block">Actions</span>
+          <span className="hidden lg:block">Status</span>
+          <span className="hidden lg:block">Actions</span>
         </div>
-        {filteredAssets.length > 0 ? (
-          filteredAssets.map((asset) => (
+        {pagedAssets.length > 0 ? (
+          pagedAssets.map((asset) => (
             <ProductAssetRow key={asset.id} asset={asset} />
           ))
         ) : (
@@ -444,6 +530,34 @@ export function ProductAssetsManager({
           </div>
         )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-end gap-1.5 text-xs">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={currentPage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <ChevronLeft className="size-3.5" />
+            Prev
+          </Button>
+          <span className="text-muted-foreground px-1.5 font-medium tabular-nums">
+            Page {currentPage} of {totalPages}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={currentPage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Next
+            <ChevronRight className="size-3.5" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

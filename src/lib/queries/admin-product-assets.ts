@@ -1,6 +1,5 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { selectInChunks } from "@/lib/supabase/in-chunks";
 import type { ProductAvailabilityStatus } from "@/types/store-operations";
 
 export type AdminArtworkSource =
@@ -66,64 +65,45 @@ function isMissingCardBackgroundTableError(error: {
 export async function getProductAssetsForAdmin(): Promise<AdminProductAsset[]> {
   const supabase = createAdminClient();
 
-  const { data: gamepasses, error: gamepassError } = await supabase
-    .from("gamepasses")
-    .select(
-      "id, game_id, name, robux_amount, your_price, is_active, availability_status",
-    )
-    .order("name", { ascending: true });
-
-  if (gamepassError) throw gamepassError;
-
-  const gameIds = [
-    ...new Set((gamepasses ?? []).map((gamepass) => gamepass.game_id)),
-  ];
-
-  const gamepassIds = (gamepasses ?? []).map((gamepass) => gamepass.id);
-
+  // Fetch all 6 catalog/artwork tables in a single parallel batch instead of
+  // awaiting gamepasses and firing 20+ chunked `.in()` requests sequentially.
   const [
+    gamepassesResult,
     gamesResult,
     overridesResult,
     robloxResult,
     displayNamesResult,
     cardBackgroundsResult,
-  ] =
-    await Promise.all([
-      gameIds.length > 0
-        ? supabase
-            .from("games")
-            .select("id, name, category, sort_order, availability_status")
-            .in("id", gameIds)
-        : Promise.resolve({ data: [], error: null }),
-      selectInChunks(gamepassIds, (chunk) =>
-        supabase
-          .from("product_artwork_overrides")
-          .select(
-            "gamepass_id, source, manual_kind, icon_url, storage_path, original_url, updated_at",
-          )
-          .in("gamepass_id", chunk),
+  ] = await Promise.all([
+    supabase
+      .from("gamepasses")
+      .select(
+        "id, game_id, name, robux_amount, your_price, is_active, availability_status",
+      )
+      .order("name", { ascending: true }),
+    supabase
+      .from("games")
+      .select("id, name, category, sort_order, availability_status"),
+    supabase
+      .from("product_artwork_overrides")
+      .select(
+        "gamepass_id, source, manual_kind, icon_url, storage_path, original_url, updated_at",
       ),
-      selectInChunks(gamepassIds, (chunk) =>
-        supabase
-          .from("roblox_gamepass_icon_cache")
-          .select(
-            "gamepass_id, status, icon_url, matched_name, candidate_count, last_verified_at",
-          )
-          .in("gamepass_id", chunk),
+    supabase
+      .from("roblox_gamepass_icon_cache")
+      .select(
+        "gamepass_id, status, icon_url, matched_name, candidate_count, last_verified_at",
       ),
-      selectInChunks(gamepassIds, (chunk) =>
-        supabase
-          .from("store_product_display_names")
-          .select("gamepass_id, display_name")
-          .in("gamepass_id", chunk),
-      ),
-      selectInChunks(gamepassIds, (chunk) =>
-        supabase
-          .from("store_product_card_backgrounds")
-          .select("gamepass_id, image_url, storage_path, updated_at")
-          .in("gamepass_id", chunk),
-      ),
-    ]);
+    supabase
+      .from("store_product_display_names")
+      .select("gamepass_id, display_name"),
+    supabase
+      .from("store_product_card_backgrounds")
+      .select("gamepass_id, image_url, storage_path, updated_at"),
+  ]);
+
+  if (gamepassesResult.error) throw gamepassesResult.error;
+  const gamepasses = gamepassesResult.data;
 
   if (gamesResult.error) throw gamesResult.error;
   if (

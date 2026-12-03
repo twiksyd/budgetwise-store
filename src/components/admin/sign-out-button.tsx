@@ -12,10 +12,14 @@ export function SignOutButton() {
 
   async function handleSignOut() {
     setIsSigningOut(true);
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.replace("/admin/login");
-    router.refresh();
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.replace("/admin/login");
+      router.refresh();
+    } catch {
+      setIsSigningOut(false);
+    }
   }
 
   return (

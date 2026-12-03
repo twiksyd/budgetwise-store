@@ -2,16 +2,12 @@ import "server-only";
 import { withGameArtwork } from "@/lib/game-artwork";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import {
-  getProductArtworkMap,
-} from "@/lib/queries/product-artwork";
 import type { ProductArtworkSource } from "@/lib/product-artwork-source";
-import { getProductCardBackgroundUrlMap } from "@/lib/queries/product-card-backgrounds";
 import {
-  getDefaultProductCardAccentSettings,
-  getProductCardAccentSettingsMap,
-} from "@/lib/queries/product-card-accent-settings";
-import type { ProductCardAccentSettingsWithMeta } from "@/lib/product-card-accent";
+  DEFAULT_PRODUCT_CARD_ACCENT_SETTINGS,
+  type ProductCardAccentSettingsWithMeta,
+} from "@/lib/product-card-accent";
+import { getDefaultProductCardAccentSettings } from "@/lib/queries/product-card-accent-settings";
 import { getRobloxIdentity } from "@/lib/queries/roblox-identity";
 import type { GameAvailabilityStatus } from "@/types/store-operations";
 import type { ProductAvailabilityStatus } from "@/types/store-operations";
@@ -95,10 +91,47 @@ function isMissingProductLayoutTableError(error: {
   );
 }
 
+function isMissingOptionalTableError(
+  error: { code?: string; message?: string },
+  tableName: string,
+) {
+  return (
+    error.code === "42P01" ||
+    error.code === "PGRST205" ||
+    error.message?.includes(tableName) === true
+  );
+}
+
+function normalizeRobloxProductName(name: string) {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/\s*(pass|gamepass)$/i, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .trim();
+}
+
 export async function getCatalogLayoutData(): Promise<CatalogLayoutData> {
   const supabase = createAdminClient();
 
-  const [gamesResult, presentationResult, settingsResult] = await Promise.all([
+  // Fetch all catalog layout tables in a single parallel batch (1 round-trip
+  // instead of a 5-stage sequential waterfall and 750-UUID `.in()` filters).
+  const [
+    gamesResult,
+    gamePresentationResult,
+    settingsResult,
+    productsResult,
+    sectionsResult,
+    productPresentationResult,
+    displayNamesResult,
+    highlightsResult,
+    overridesResult,
+    robloxCacheResult,
+    cardBackgroundsResult,
+    accentSettingsResult,
+    identity,
+  ] = await Promise.all([
     supabase
       .from("games")
       .select("id, name, category, icon_url, sort_order, availability_status")
@@ -112,14 +145,86 @@ export async function getCatalogLayoutData(): Promise<CatalogLayoutData> {
       .select("featured_game_limit")
       .eq("id", true)
       .maybeSingle(),
+    supabase
+      .from("store_gamepasses")
+      .select("id, game_id, name, robux_amount, price, availability_status")
+      .order("robux_amount", { ascending: true }),
+    supabase
+      .from("store_product_sections")
+      .select("id, game_id, name, sort_order")
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("store_product_presentation")
+      .select("gamepass_id, game_id, section_id, sort_order"),
+    supabase
+      .from("store_product_display_names")
+      .select("gamepass_id, display_name"),
+    supabase.from("store_pass_highlights").select("gamepass_id,mode"),
+    supabase
+      .from("product_artwork_overrides")
+      .select("gamepass_id, source, icon_url"),
+    supabase
+      .from("roblox_gamepass_icon_cache")
+      .select(
+        "gamepass_id, roblox_universe_id, roblox_gamepass_id, status, icon_url, matched_name, last_verified_at",
+      )
+      .eq("status", "matched"),
+    supabase
+      .from("store_product_card_backgrounds")
+      .select("gamepass_id, image_url"),
+    supabase
+      .from("store_game_card_accent_settings")
+      .select(
+        "game_id, enabled, blur_px, offset_x_percent, offset_y_px, scale_percent, opacity_percent, fade_start_percent, fade_width_percent",
+      ),
+    getRobloxIdentity(),
   ]);
 
   if (gamesResult.error) throw gamesResult.error;
-  if (presentationResult.error) throw presentationResult.error;
+  if (gamePresentationResult.error) throw gamePresentationResult.error;
   if (settingsResult.error) throw settingsResult.error;
+  if (productsResult.error) throw productsResult.error;
+  if (sectionsResult.error || productPresentationResult.error) {
+    const error = sectionsResult.error ?? productPresentationResult.error;
+    if (!error || !isMissingProductLayoutTableError(error)) {
+      throw error;
+    }
+  }
+  if (
+    displayNamesResult.error &&
+    !isMissingProductLayoutTableError(displayNamesResult.error)
+  ) {
+    throw displayNamesResult.error;
+  }
+  if (highlightsResult.error) throw highlightsResult.error;
+  if (
+    overridesResult.error &&
+    !isMissingOptionalTableError(overridesResult.error, "product_artwork_overrides")
+  ) {
+    throw overridesResult.error;
+  }
+  if (robloxCacheResult.error) throw robloxCacheResult.error;
+  if (
+    cardBackgroundsResult.error &&
+    !isMissingOptionalTableError(
+      cardBackgroundsResult.error,
+      "store_product_card_backgrounds",
+    )
+  ) {
+    throw cardBackgroundsResult.error;
+  }
+  if (
+    accentSettingsResult.error &&
+    !isMissingOptionalTableError(
+      accentSettingsResult.error,
+      "store_game_card_accent_settings",
+    )
+  ) {
+    throw accentSettingsResult.error;
+  }
 
   const presentationByGameId = new Map(
-    ((presentationResult.data ?? []) as PresentationRow[]).map((row) => [
+    ((gamePresentationResult.data ?? []) as PresentationRow[]).map((row) => [
       row.game_id,
       row,
     ]),
@@ -139,9 +244,7 @@ export async function getCatalogLayoutData(): Promise<CatalogLayoutData> {
       iconUrl: withGameArtwork(game).icon_url,
       sortOrder:
         presentation?.sort_order ??
-        maxManualOrder +
-          1 +
-          (game.sort_order ?? index),
+        maxManualOrder + 1 + (game.sort_order ?? index),
       sourceSortOrder: game.sort_order,
       isFeatured: presentation?.is_featured ?? false,
       featuredOrder: presentation?.featured_order ?? null,
@@ -157,90 +260,111 @@ export async function getCatalogLayoutData(): Promise<CatalogLayoutData> {
     return a.sortOrder - b.sortOrder || a.name.localeCompare(b.name);
   });
 
-  const productLayout = await getCatalogProductLayoutData(
-    games.map((game) => game.id),
+  const gameIds = games.map((game) => game.id);
+  const gameIdSet = new Set(gameIds);
+  const productRows = (productsResult.data ?? []).filter((product) =>
+    gameIdSet.has(product.game_id),
   );
 
-  return {
-    games,
-    featuredGameLimit:
-      settingsResult.data?.featured_game_limit ?? DEFAULT_FEATURED_GAME_LIMIT,
-    productLayout,
-  };
-}
-
-async function getCatalogProductLayoutData(
-  gameIds: string[],
-): Promise<CatalogProductLayoutData> {
-  if (gameIds.length === 0) return { games: [] };
-
-  const supabase = createAdminClient();
-  const [
-    productsResult,
-    sectionsResult,
-    presentationResult,
-    displayNamesResult,
-    highlights,
-  ] = await Promise.all([
-    supabase
-      .from("store_gamepasses")
-      .select("id, game_id, name, robux_amount, price, availability_status")
-      .in("game_id", gameIds)
-      .order("robux_amount", { ascending: true }),
-    supabase
-      .from("store_product_sections")
-      .select("id, game_id, name, sort_order")
-      .in("game_id", gameIds)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("store_product_presentation")
-      .select("gamepass_id, game_id, section_id, sort_order")
-      .in("game_id", gameIds),
-    supabase
-      .from("store_product_display_names")
-      .select("gamepass_id, display_name")
-      .in("game_id", gameIds),
-    supabase.from("store_pass_highlights").select("gamepass_id,mode"),
-  ]);
-
-  if (productsResult.error) throw productsResult.error;
-  if (sectionsResult.error || presentationResult.error) {
-    const error = sectionsResult.error ?? presentationResult.error;
-    if (!error || !isMissingProductLayoutTableError(error)) {
-      throw error;
-    }
-  }
-  if (
-    displayNamesResult.error &&
-    !isMissingProductLayoutTableError(displayNamesResult.error)
-  ) {
-    throw displayNamesResult.error;
-  }
-
-  if (highlights.error) throw highlights.error;
-  const modes = new Map(highlights.data.map(row => [row.gamepass_id,row.mode]));
-  const productRows = productsResult.data ?? [];
+  const modes = new Map(
+    (highlightsResult.data ?? []).map((row) => [row.gamepass_id, row.mode]),
+  );
   const displayNameByProductId = new Map(
     (displayNamesResult.error ? [] : (displayNamesResult.data ?? [])).map(
       (row) => [row.gamepass_id, row.display_name],
     ),
   );
-  // Admin editor: an unreadable identity source fails loudly, like the other
-  // queries here.
-  const identity = await getRobloxIdentity();
-  const productArtwork = await getProductArtworkMap(productRows, {
-    includeRoblox: productRows.some((product) =>
-      identity.isVerified(product.game_id),
+
+  // Resolve product artwork in memory from the already-fetched tables.
+  const productArtwork = new Map<
+    string,
+    { url: string | null; source: ProductArtworkSource }
+  >();
+  for (const override of overridesResult.error ? [] : (overridesResult.data ?? [])) {
+    if (override.source === "manual" && override.icon_url) {
+      productArtwork.set(override.gamepass_id, {
+        source: "manual",
+        url: override.icon_url,
+      });
+    } else if (override.source === "placeholder") {
+      productArtwork.set(override.gamepass_id, {
+        source: "placeholder",
+        url: null,
+      });
+    }
+  }
+
+  const robloxRows = robloxCacheResult.data ?? [];
+  const rowsByUniverseAndName = new Map<string, typeof robloxRows>();
+  for (const row of robloxRows) {
+    if (row.icon_url && !productArtwork.has(row.gamepass_id)) {
+      productArtwork.set(row.gamepass_id, {
+        source: "roblox",
+        url: row.icon_url,
+      });
+    }
+    if (row.icon_url && row.matched_name && row.roblox_gamepass_id !== null) {
+      const normalizedName = normalizeRobloxProductName(row.matched_name);
+      if (normalizedName) {
+        const key = `${row.roblox_universe_id}:${normalizedName}`;
+        const existing = rowsByUniverseAndName.get(key) ?? [];
+        existing.push(row);
+        rowsByUniverseAndName.set(key, existing);
+      }
+    }
+  }
+
+  for (const product of productRows) {
+    if (productArtwork.has(product.id)) continue;
+    if (!identity.isVerified(product.game_id)) continue;
+    const universeId = identity.getVerifiedUniverseId(product.game_id);
+    if (!universeId) continue;
+    const normalizedName = normalizeRobloxProductName(product.name);
+    const candidates =
+      rowsByUniverseAndName.get(`${universeId}:${normalizedName}`) ?? [];
+    const distinctRobloxPassIds = new Set(
+      candidates.map((candidate) => candidate.roblox_gamepass_id),
+    );
+    if (distinctRobloxPassIds.size !== 1) continue;
+    const newestCandidate = [...candidates].sort((a, b) =>
+      (b.last_verified_at ?? "").localeCompare(a.last_verified_at ?? ""),
+    )[0];
+    if (newestCandidate?.icon_url) {
+      productArtwork.set(product.id, {
+        source: "roblox",
+        url: newestCandidate.icon_url,
+      });
+    }
+  }
+
+  const cardBackgroundUrls = new Map(
+    (cardBackgroundsResult.error ? [] : (cardBackgroundsResult.data ?? [])).map(
+      (row) => [row.gamepass_id, row.image_url],
     ),
-    identity,
-  });
-  const [cardBackgroundUrls, accentSettings] = await Promise.all([
-    getProductCardBackgroundUrlMap(productRows.map((product) => product.id)),
-    getProductCardAccentSettingsMap(gameIds),
-  ]);
+  );
+
+  const accentSettings = new Map<string, ProductCardAccentSettingsWithMeta>();
+  for (const row of accentSettingsResult.error ? [] : (accentSettingsResult.data ?? [])) {
+    accentSettings.set(row.game_id, {
+      enabled: row.enabled,
+      blurPx: row.blur_px,
+      offsetXPercent: row.offset_x_percent,
+      offsetYPx: row.offset_y_px,
+      scalePercent: row.scale_percent,
+      opacityPercent: row.opacity_percent,
+      fadeStartPercent:
+        row.fade_start_percent ??
+        DEFAULT_PRODUCT_CARD_ACCENT_SETTINGS.fadeStartPercent,
+      fadeWidthPercent:
+        row.fade_width_percent ??
+        DEFAULT_PRODUCT_CARD_ACCENT_SETTINGS.fadeWidthPercent,
+      hasCustomSettings: true,
+    });
+  }
 
   const sectionsByGameId = new Map<string, CatalogProductLayoutSection[]>();
   for (const section of sectionsResult.error ? [] : (sectionsResult.data ?? [])) {
+    if (!gameIdSet.has(section.game_id)) continue;
     const list = sectionsByGameId.get(section.game_id) ?? [];
     list.push({
       id: section.id,
@@ -251,15 +375,15 @@ async function getCatalogProductLayoutData(
     sectionsByGameId.set(section.game_id, list);
   }
 
+  const productPresentationRows = productPresentationResult.error
+    ? []
+    : (productPresentationResult.data ?? []);
   const presentationByProductId = new Map(
-    (presentationResult.error ? [] : (presentationResult.data ?? [])).map((row) => [
-      row.gamepass_id,
-      row,
-    ]),
+    productPresentationRows.map((row) => [row.gamepass_id, row]),
   );
 
   const maxSortOrderByGameId = new Map<string, number>();
-  for (const row of presentationResult.error ? [] : (presentationResult.data ?? [])) {
+  for (const row of productPresentationRows) {
     maxSortOrderByGameId.set(
       row.game_id,
       Math.max(maxSortOrderByGameId.get(row.game_id) ?? -1, row.sort_order),
@@ -290,7 +414,7 @@ async function getCatalogProductLayoutData(
     productsByGameId.set(product.game_id, list);
   }
 
-  return {
+  const productLayout: CatalogProductLayoutData = {
     games: gameIds.map((gameId) => {
       const sections = sectionsByGameId.get(gameId) ?? [];
       const products = productsByGameId.get(gameId) ?? [];
@@ -310,5 +434,12 @@ async function getCatalogProductLayoutData(
           accentSettings.get(gameId) ?? getDefaultProductCardAccentSettings(),
       };
     }),
+  };
+
+  return {
+    games,
+    featuredGameLimit:
+      settingsResult.data?.featured_game_limit ?? DEFAULT_FEATURED_GAME_LIMIT,
+    productLayout,
   };
 }

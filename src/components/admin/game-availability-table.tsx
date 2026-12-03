@@ -36,13 +36,19 @@ export function GameAvailabilityTable({ games }: { games: AdminGame[] }) {
     setPendingId(gameId);
 
     startTransition(async () => {
-      const result = await updateGameAvailabilityAction(gameId, status);
-      setPendingId(null);
-      if (result.success) {
-        toast.success("Game availability updated.");
-      } else {
+      try {
+        const result = await updateGameAvailabilityAction(gameId, status);
+        if (result.success) {
+          toast.success("Game availability updated.");
+        } else {
+          setStatuses((prev) => new Map(prev).set(gameId, previous));
+          toast.error(result.error ?? "Something went wrong.");
+        }
+      } catch {
         setStatuses((prev) => new Map(prev).set(gameId, previous));
-        toast.error(result.error ?? "Something went wrong.");
+        toast.error("Could not update game availability. Please try again.");
+      } finally {
+        setPendingId(null);
       }
     });
   }

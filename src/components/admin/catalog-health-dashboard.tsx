@@ -565,11 +565,11 @@ export function CatalogHealthDashboard({ data }: { data: CatalogHealthData }) {
           detail="Raw XOB game state compared with public Store visibility and Roblox sync configuration."
         />
         {filteredGames.length > 0 ? (
-          <div className="surface-premium overflow-hidden rounded-xl">
+          <div className="surface-premium overflow-x-auto rounded-xl">
             {filteredGames.map((game) => (
               <div
                 key={game.gameId}
-                className="grid gap-3 border-b p-3 last:border-b-0 lg:grid-cols-[minmax(12rem,1fr)_8rem_8rem_8rem_8rem_10rem_8rem] lg:items-center"
+                className="grid gap-3 border-b p-3 last:border-b-0 lg:grid-cols-[minmax(10rem,1.4fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_repeat(2,minmax(0,0.6fr))_minmax(0,1fr)_minmax(0,1fr)] lg:items-center"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{game.gameName}</p>
@@ -603,11 +603,11 @@ export function CatalogHealthDashboard({ data }: { data: CatalogHealthData }) {
           detail="Per-product visibility, price, parent game, artwork, and Roblox match status."
         />
         {filteredProducts.length > 0 ? (
-          <div className="surface-premium overflow-hidden rounded-xl">
+          <div className="surface-premium overflow-x-auto rounded-xl">
             {filteredProducts.map((product) => (
               <div
                 key={product.productId}
-                className="grid gap-3 border-b p-3 last:border-b-0 xl:grid-cols-[minmax(14rem,1fr)_7rem_7rem_7rem_8rem_8rem_8rem_7rem] xl:items-center"
+                className="grid gap-3 border-b p-3 last:border-b-0 xl:grid-cols-[minmax(11rem,1.5fr)_repeat(3,minmax(0,0.75fr))_repeat(3,minmax(0,0.9fr))_minmax(0,0.75fr)] xl:items-center"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{product.productName}</p>

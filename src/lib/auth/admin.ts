@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -13,7 +14,9 @@ export interface AdminUser {
 // admin_users is only ever read through the service-role client — RLS on
 // that table denies anon/authenticated entirely, so even a stolen session
 // cookie for a non-admin Supabase Auth account can't read or infer it.
-export async function getAdminUser(): Promise<AdminUser | null> {
+// Wrapped in React cache() so layout + page in the same request share one
+// auth verification + DB lookup instead of running them twice in parallel.
+export const getAdminUser = cache(async (): Promise<AdminUser | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -31,7 +34,7 @@ export async function getAdminUser(): Promise<AdminUser | null> {
   if (!adminRow) return null;
 
   return { id: user.id, email: user.email ?? null };
-}
+});
 
 // Every admin page AND every admin Server Action calls this itself — a
 // layout-level check alone isn't enough, since a Server Action is an
