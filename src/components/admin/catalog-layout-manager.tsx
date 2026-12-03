@@ -15,7 +15,6 @@ import {
 import { toast } from "sonner";
 import {
   resetGameOrderAction,
-  saveFeaturedGamesAction,
   saveGameOrderAction,
 } from "@/app/admin/(protected)/catalog-layout/actions";
 import { Badge } from "@/components/ui/badge";
@@ -190,6 +189,7 @@ export function CatalogLayoutManager({
   const [savedFeaturedIds, setSavedFeaturedIds] = useState(featuredIds);
   const [limit, setLimit] = useState(featuredGameLimit);
   const [savedLimit, setSavedLimit] = useState(featuredGameLimit);
+  const [featuredSaveError, setFeaturedSaveError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selectedFeaturedGameId, setSelectedFeaturedGameId] = useState("");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -271,17 +271,25 @@ export function CatalogLayoutManager({
   }
 
   function saveFeaturedGames() {
+    setFeaturedSaveError(null);
     startTransition(async () => {
-      const result = await saveFeaturedGamesAction({
-        featuredGameIds: featuredIds,
-        featuredGameLimit: limit,
-      });
-      if (result.success) {
+      try {
+        const response = await fetch("/api/admin/catalog/featured", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ featuredGameIds: featuredIds, featuredGameLimit: limit }),
+        });
+        const result = await response.json();
+        if (!response.ok || result.success !== true) {
+          setFeaturedSaveError(result.error ?? "Featured games could not be saved. Please try again.");
+          return;
+        }
         setSavedFeaturedIds(featuredIds);
         setSavedLimit(limit);
         toast.success("Featured games saved.");
-      } else {
-        toast.error(result.error ?? "Featured games were not saved.");
+      } catch (error) {
+        console.error("Featured save request failed", error);
+        setFeaturedSaveError("The save response was interrupted. Your edits are still here. Try saving again.");
       }
     });
   }
@@ -374,6 +382,12 @@ export function CatalogLayoutManager({
             {pending ? "Saving..." : "Save Featured"}
           </Button>
         </div>
+
+        {featuredSaveError && (
+          <p role="alert" className="text-destructive mt-3 text-sm">
+            {featuredSaveError}
+          </p>
+        )}
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <label className="grid gap-1 text-sm font-medium">

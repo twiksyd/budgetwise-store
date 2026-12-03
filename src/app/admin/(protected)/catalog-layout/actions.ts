@@ -254,42 +254,6 @@ export async function saveGameOrderAction(
   return { success: true };
 }
 
-export async function saveFeaturedGamesAction(input: {
-  featuredGameIds: string[];
-  featuredGameLimit: number;
-}): Promise<CatalogLayoutActionResult> {
-  const admin = await requireAdmin();
-  const validationError =
-    input.featuredGameIds.length > 0
-      ? await validateGameIds(input.featuredGameIds)
-      : null;
-  if (validationError) return { success: false, error: validationError };
-
-  if (
-    !Number.isInteger(input.featuredGameLimit) ||
-    input.featuredGameLimit < 1 ||
-    input.featuredGameLimit > 12
-  ) {
-    return {
-      success: false,
-      error: "Featured game count must be between 1 and 12.",
-    };
-  }
-
-  const supabase = createAdminClient();
-  const { error } = await supabase.rpc("apply_featured_games", {
-    p_featured_game_ids: input.featuredGameIds,
-    p_featured_game_limit: input.featuredGameLimit,
-    p_admin_user_id: admin.id,
-    p_admin_email: admin.email,
-  });
-
-  if (error) return { success: false, error: error.message };
-
-  revalidateCatalogLayout();
-  return { success: true };
-}
-
 export async function resetGameOrderAction(): Promise<CatalogLayoutActionResult> {
   const admin = await requireAdmin();
   const supabase = createAdminClient();
