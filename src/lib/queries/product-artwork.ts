@@ -1,4 +1,5 @@
 import "server-only";
+import { selectInChunks } from "@/lib/supabase/in-chunks";
 import type { ProductArtworkSource } from "@/lib/product-artwork-source";
 import {
   getRobloxIdentity,
@@ -72,16 +73,16 @@ export async function getProductArtworkMap(
       .map((product) => [product.id, product]),
   );
 
-  const overridePromise = supabase
+  const overridePromise = selectInChunks(ids, chunk => supabase
     .from("product_artwork_overrides")
     .select("gamepass_id, source, icon_url")
-    .in("gamepass_id", ids);
+    .in("gamepass_id", chunk));
   const robloxPromise = includeRoblox
-    ? supabase
+    ? selectInChunks(ids, chunk => supabase
         .from("roblox_gamepass_icon_cache")
         .select("gamepass_id, status, icon_url")
-        .in("gamepass_id", ids)
-        .eq("status", "matched")
+        .in("gamepass_id", chunk)
+        .eq("status", "matched"))
     : Promise.resolve({ data: null, error: null });
 
   const [
@@ -132,10 +133,10 @@ export async function getProductArtworkMap(
       );
 
       if (missingMetadataIds.length > 0) {
-        const { data: productRows, error: productRowsError } = await supabase
+        const { data: productRows, error: productRowsError } = await selectInChunks(missingMetadataIds, chunk => supabase
           .from("store_gamepasses")
           .select("id, game_id, name")
-          .in("id", missingMetadataIds);
+          .in("id", chunk));
 
         if (productRowsError) throw productRowsError;
         for (const product of productRows ?? []) {

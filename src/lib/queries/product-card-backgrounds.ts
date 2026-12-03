@@ -1,4 +1,5 @@
 import "server-only";
+import { selectInChunks } from "@/lib/supabase/in-chunks";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 function isMissingCardBackgroundTableError(error: {
@@ -19,10 +20,10 @@ export async function getProductCardBackgroundUrlMap(
   if (ids.length === 0) return new Map();
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  const { data, error } = await selectInChunks(ids, chunk => supabase
     .from("store_product_card_backgrounds")
     .select("gamepass_id, image_url")
-    .in("gamepass_id", ids);
+    .in("gamepass_id", chunk));
 
   if (error) {
     if (isMissingCardBackgroundTableError(error)) return new Map();
