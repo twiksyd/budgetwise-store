@@ -122,7 +122,7 @@ test("raised database errors become safe messages", () => {
 test("every catalog Server Action authorizes before doing anything", () => {
   const source = read("src/app/admin/(protected)/catalog/actions.ts");
   assert.match(source, /^"use server";/);
-  const actions = [...source.matchAll(/export async function (\w+)\([^)]*\)[^{]*\{\n([^\n]*)/g)];
+  const actions = [...source.matchAll(/export async function (\w+)\([^)]*\)[^{]*\{\r?\n([^\r\n]*)/g)];
   assert.equal(actions.length, 3);
   for (const [, name, firstLine] of actions) {
     assert.match(firstLine, /await requireAdmin\(\)/, `${name} must call requireAdmin() first`);
