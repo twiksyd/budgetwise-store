@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { requireAdmin } from "@/lib/auth/admin";
 import { SignOutButton } from "@/components/admin/sign-out-button";
@@ -22,7 +23,17 @@ export default async function AdminProtectedLayout({
             <p className="font-heading text-sm font-semibold">
               BudgetWise Admin
             </p>
-            <p className="text-muted-foreground text-xs">{admin.email}</p>
+            <p className="text-muted-foreground text-xs">
+              {admin.email}
+              <span aria-hidden="true"> · </span>
+              <Link
+                href="/admin/account/password"
+                prefetch={false}
+                className="hover:text-foreground whitespace-nowrap underline-offset-2 hover:underline"
+              >
+                Change password
+              </Link>
+            </p>
           </div>
           <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-end">
             <AdminNav />

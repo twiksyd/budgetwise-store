@@ -21,6 +21,7 @@
     "test:e2e": "node --test --test-concurrency=1 --test-timeout=900000 scripts/e2e/shared-inbox.e2e.mjs scripts/e2e/inbox-switching.e2e.mjs scripts/e2e/customer-messenger.e2e.mjs scripts/e2e/album-integrity.e2e.mjs",
     "test:catalog-admin": "node --test scripts/test-catalog-admin.mjs",
     "test:catalog-db": "node scripts/test-catalog-management-db.mjs",
+    "test:admin-password": "node --test scripts/test-admin-password.mjs",
     "test:order-integrity": "node --test scripts/test-order-snapshot.mjs scripts/test-order-access.mjs scripts/test-order-idempotency.mjs",
     "db:backfill-icons": "node --env-file=.env.local scripts/backfill-game-icons.mjs",
     "db:backfill-icons-deterministic": "node --env-file=.env.local scripts/backfill-game-icons-deterministic.mjs",
