@@ -1252,6 +1252,51 @@ export type AdminDatabase = {
         };
         Returns: void;
       };
+      // 0039 admin catalog management — service_role only. Results are
+      // parsed by src/lib/catalog-admin-input.mjs (parseCatalogRpcResult).
+      store_admin_create_gamepass: {
+        Args: {
+          p_game_id: string;
+          p_name: string;
+          p_robux_amount: number;
+          p_price: number;
+          p_display_name: string | null;
+          p_admin_user_id: string;
+          p_admin_email: string | null;
+        };
+        Returns: unknown;
+      };
+      store_admin_update_gamepass: {
+        Args: {
+          p_game_id: string;
+          p_gamepass_id: string;
+          p_name: string;
+          p_robux_amount: number;
+          p_price: number;
+          p_display_name: string | null;
+          p_expected: {
+            name: string;
+            robuxAmount: number;
+            price: number;
+            displayName: string | null;
+            availabilityStatus: ProductAvailabilityStatus;
+            isActive: boolean;
+          };
+          p_admin_user_id: string;
+          p_admin_email: string | null;
+        };
+        Returns: unknown;
+      };
+      store_admin_set_gamepass_archived: {
+        Args: {
+          p_game_id: string;
+          p_gamepass_id: string;
+          p_archived: boolean;
+          p_admin_user_id: string;
+          p_admin_email: string | null;
+        };
+        Returns: unknown;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

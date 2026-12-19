@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   Activity,
+  Boxes,
   LayoutGrid,
   MessageSquare,
   MessagesSquare,
@@ -15,6 +16,7 @@ const LINKS = [
   { href: "/admin/quick-replies", label: "Quick Replies", icon: MessagesSquare },
   { href: "/admin/payment-settings", label: "Payment Settings", icon: Wallet },
   { href: "/admin/store-operations", label: "Operations", icon: null },
+  { href: "/admin/catalog", label: "Catalog", icon: Boxes },
   { href: "/admin/product-assets", label: "Product Assets", icon: null },
   { href: "/admin/catalog-layout", label: "Catalog Layout", icon: LayoutGrid },
   { href: "/admin/roblox-sync", label: "Roblox Sync", icon: RefreshCw },
