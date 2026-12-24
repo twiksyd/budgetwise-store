@@ -23,8 +23,8 @@ export const robuxPlusPresentation = {
   displayName: "Robux Via Plus",
   iconUrl: "/icons/robux-plus-token.svg",
   badge: "PRE-ORDER",
-  processingTime: "1-8 hours after confirmed payment",
-  shortProcessingTime: "1-8 HOURS PROCESSING",
+  processingTime: "1 minute to 1 hour after confirmed payment",
+  shortProcessingTime: "1 MIN - 1 HOUR PROCESSING",
   refundGuarantee:
     "If not delivered within 8 hours after confirmed payment, BudgetWise will issue a refund for the affected Via Plus order.",
 } as const;

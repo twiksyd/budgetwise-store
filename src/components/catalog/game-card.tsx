@@ -35,7 +35,7 @@ export function GameCard({
   const displayName = isRobuxPlus ? robuxPlusPresentation.displayName : game.name;
   // Secondary line: product count always; the category (or Robux Plus
   // processing time) only where the shelf has room for it.
-  const meta = !showCategory ? null : isRobuxPlus ? "1-8 hrs" : game.category;
+  const meta = !showCategory ? null : isRobuxPlus ? "1 min - 1 hr" : game.category;
 
 
   const artwork = (
@@ -102,7 +102,7 @@ export function GameCard({
             {robuxPlusPresentation.badge}
           </p>
           <p className="mt-1 text-[11px] leading-none font-black">
-            1-8 HOURS
+            1 MIN - 1 HOUR
           </p>
         </div>
       )}

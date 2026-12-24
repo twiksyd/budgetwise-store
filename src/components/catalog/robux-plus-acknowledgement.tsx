@@ -88,7 +88,7 @@ function RobuxPlusNotice({
                 ROBUX VIA PLUS
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="sr-only">
-                Robux Via Plus is a pre-order with 1-8 hours processing after
+                Robux Via Plus is a pre-order with 1 minute to 1 hour processing after
                 confirmed payment.
               </DialogPrimitive.Description>
             </motion.div>
@@ -105,7 +105,7 @@ function RobuxPlusNotice({
                   </p>
                 </div>
                 <p className="font-heading mt-1 text-3xl font-black tracking-tight sm:text-4xl">
-                  1-8 HOURS
+                  1 MIN - 1 HOUR
                 </p>
                 <p className="text-destructive/80 mt-1 text-xs font-semibold">
                   after confirmed payment
@@ -142,7 +142,7 @@ function RobuxPlusNotice({
                 <span>
                   I understand that Robux Via Plus is a{" "}
                   <strong>PRE-ORDER</strong> and may take{" "}
-                  <strong>1-8 hours after confirmed payment</strong>.
+                  <strong>1 minute to 1 hour after confirmed payment</strong>.
                 </span>
               </motion.label>
             </div>
@@ -292,7 +292,7 @@ export function RobuxPlusPreorderReminder({
             {robuxPlusPresentation.badge}
           </p>
           <p className="font-heading mt-0.5 text-2xl font-black tracking-tight">
-            1-8 HOURS
+            1 MIN - 1 HOUR
           </p>
           <p className="text-destructive/80 mt-1 text-xs leading-relaxed">
             Estimated processing after confirmed payment.
