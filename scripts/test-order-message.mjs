@@ -227,7 +227,7 @@ test("Robux Via Plus adds one pre-order acknowledgement", () => {
   );
   assert.match(
     message,
-    /✓ I understand it takes 1–8 hours after confirmed payment, and I get a refund if it's not delivered within 8 hours\./,
+    /✓ I understand it takes 1 minute to 1 hour after confirmed payment, and I get a refund if it's not delivered within 8 hours\./,
   );
   assertPlainTextOnly(message);
 });

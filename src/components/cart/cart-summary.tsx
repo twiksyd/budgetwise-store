@@ -48,7 +48,7 @@ export function CartSummary({ subtotal }: { subtotal: number }) {
             {robuxPlusPresentation.badge} - ROBUX VIA PLUS
           </p>
           <p className="font-heading mt-1 text-2xl font-black tracking-tight">
-            1-8 HOURS
+            1 MIN - 1 HOUR
           </p>
           <p className="mt-1 font-medium">
             Applies only to Via Plus items after confirmed payment.

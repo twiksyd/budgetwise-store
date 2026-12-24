@@ -62,7 +62,7 @@ export function FeaturedGameCard({
             {robuxPlusPresentation.badge}
           </p>
           <p className="mt-1 text-[11px] leading-none font-black">
-            1-8 HOURS
+            1 MIN - 1 HOUR
           </p>
         </div>
       ) : (
@@ -89,7 +89,7 @@ export function FeaturedGameCard({
         </h3>
         <p className="text-muted-foreground mt-0.5 text-[11px] sm:text-sm">
           {isRobuxPlus
-            ? "PRE-ORDER - 1-8 hours processing"
+            ? "PRE-ORDER - 1 minute to 1 hour processing"
             : `${productCount} product${productCount === 1 ? "" : "s"} available`}
         </p>
       </div>
