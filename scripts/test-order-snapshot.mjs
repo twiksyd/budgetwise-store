@@ -171,7 +171,7 @@ test("a Via Plus order keeps its presentation game name and acknowledgement", ()
   assert.equal(slip.viaPlusAccount.robloxDisplayName, "ExampleDisplay");
   assert.equal((message.match(/VIA PLUS PRE-ORDER/g) ?? []).length, 1);
   assert.match(message, /Display Name: ExampleDisplay/);
-  assert.match(message, /1–8 hours after confirmed payment/);
+  assert.match(message, /1 minute to 1 hour after confirmed payment/);
 });
 
 test("a mixed order keeps both sections and one acknowledgement", () => {
